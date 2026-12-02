@@ -1,12 +1,16 @@
 package it.unipv.computervision.albez;
 
+import it.unipv.computervision.albez.music.*;
+
 import javax.imageio.ImageIO;
+import javax.sound.sampled.LineUnavailableException;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Arrays;
+
 
 public class Main {
     public static void main(String[] args) {
@@ -31,10 +35,14 @@ public class Main {
 
         var binaryImageForSoebel = Binarization.getBinaryImage(binaryImage.BinaryImage,120);
         HorizontalProjection horizontalProjection = new HorizontalProjection(binaryImageForSoebel.BinaryImage);
-        var penti = horizontalProjection.getStaff();
+        horizontalProjection.removeStaffLines();
+        horizontalProjection.show();
+
+
+
+        //horizontalProjection.removeStaffLinesSmart(binaryImageForSoebel.BinaryImage,penti,10);
 //        var soebel = new Soebel(binaryImage.BinaryImage);
 //        var mergedImage = soebel.applyModule();
-//        var finalImage = new ImageFrame(binaryImageForSoebel.BinaryImage,"Finally");
         BufferedReader r = new BufferedReader(
                 new InputStreamReader(System.in));
 

@@ -2,6 +2,7 @@ package it.unipv.computervision.albez;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class HorizontalProjection {
@@ -48,6 +49,34 @@ public class HorizontalProjection {
         }
         return ret;
     }
+    public void removeStaffLines() {
+        int[] horiz = new int[binaryImage.getHeight()];
+        //costruisco immagine 1D
+        int[] rgb = binaryImage.getRGB(0, 0, binaryImage.getWidth(), binaryImage.getHeight(), null, 0, binaryImage.getWidth());
+        for(int i =0;i< rgb.length;i++){
+
+            var riga = i / binaryImage.getWidth();
+            if(rgb[i] == 0xFF000000)
+                horiz[riga]++;
+        }
+        var ret = new ArrayList<int[]>();
+        //adesso scandaglio l'arrray appena creato. Se è coperto per + del 70%, allora è una riga.
+        for(int i =0;i<horiz.length;i++) {
+            if(((double)horiz[i] / binaryImage.getWidth()) > 0.7) { //ho una riga qui
+                for(int c=0;c< binaryImage.getWidth();c++)
+                    rgb[i* binaryImage.getWidth()+c] = 0xFFFFFFFF;
+            }
+        }
+        binaryImage.setRGB(0,0,binaryImage.getWidth(),binaryImage.getHeight(),rgb,0,binaryImage.getWidth());
+    }
+    public void show(){
+
+        var finalImage = new ImageFrame(binaryImage,"Finally");
+    }
+    private boolean isBlack(BufferedImage img, int x, int y) {
+        return (img.getRGB(x, y) & 0xFF) < 128;
+    }
+
 
 
 }
