@@ -34,10 +34,13 @@ public class Main {
         HistogramFrame histogramFrame = new HistogramFrame(binaryImage.Histogram,"Istogramma");
 
         var binaryImageForSoebel = Binarization.getBinaryImage(binaryImage.BinaryImage,120);
-        HorizontalProjection horizontalProjection = new HorizontalProjection(binaryImageForSoebel.BinaryImage);
+        HorizontalProjection horizontalProjection = new HorizontalProjection(binaryImageForSoebel.BinaryImage,0.2);
         horizontalProjection.removeStaffLines();
         horizontalProjection.show();
 
+
+//        FraMartino fraMartino = new FraMartino();
+//        fraMartino.play();
 
 
         //horizontalProjection.removeStaffLinesSmart(binaryImageForSoebel.BinaryImage,penti,10);

@@ -8,8 +8,10 @@ import java.util.List;
 public class HorizontalProjection {
     private final BufferedImage binaryImage;
 
-    public HorizontalProjection(BufferedImage binaryImage){
+    double percentageTolerance;
+    public HorizontalProjection(BufferedImage binaryImage,double percentageTolerance){
         this.binaryImage = binaryImage;
+        this.percentageTolerance = percentageTolerance;
     }
 
     /*
@@ -32,12 +34,12 @@ public class HorizontalProjection {
         int contatorePentagramma = 0;
         int[] currentElem = new int[2];
         for(int i =0;i<horiz.length;i++){
-            if(((double)horiz[i] / binaryImage.getWidth()) > 0.7){
+            if(((double)horiz[i] / binaryImage.getWidth()) > percentageTolerance){
                 contatorePentagramma++;
                 if(currentElem[0] == 0)
                     currentElem[0]= i;
                 //vado avanti fino al prossimo spazio bianco, magari la linea è spessa tanti pixel
-                while(i<horiz.length && ((double)horiz[i] / binaryImage.getWidth()) > 0.7 )
+                while(i<horiz.length && ((double)horiz[i] / binaryImage.getWidth()) > percentageTolerance )
                     i++;
                 if(contatorePentagramma == 5) {
                     contatorePentagramma = 0;
@@ -62,7 +64,7 @@ public class HorizontalProjection {
         var ret = new ArrayList<int[]>();
         //adesso scandaglio l'arrray appena creato. Se è coperto per + del 70%, allora è una riga.
         for(int i =0;i<horiz.length;i++) {
-            if(((double)horiz[i] / binaryImage.getWidth()) > 0.7) { //ho una riga qui
+            if(((double)horiz[i] / binaryImage.getWidth()) > percentageTolerance) { //ho una riga qui
                 for(int c=0;c< binaryImage.getWidth();c++)
                     rgb[i* binaryImage.getWidth()+c] = 0xFFFFFFFF;
             }

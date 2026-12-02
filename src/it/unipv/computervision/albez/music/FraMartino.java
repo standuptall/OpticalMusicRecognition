@@ -24,7 +24,7 @@ public class FraMartino {
         melody.addNote(new Note(Pitch.MI2,new Duration(1,4)));
         melody.addNote(new Note(Pitch.FA2,new Duration(1,4)));
         melody.addNote(new Note(Pitch.SOL2,new Duration(1,4)));
-        Player p = new Player();
+        Player p = new Player(true);
 
         try {
             p.play(melody,200);

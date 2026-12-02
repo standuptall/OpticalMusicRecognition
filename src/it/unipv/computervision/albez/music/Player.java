@@ -15,15 +15,18 @@ public class Player extends  InputStream {
 
 
     public static final float SAMPLE_RATE = 44100;
+    private final boolean staccato;
     int bpm = 200;
     private int highByteBuffer = -1; // Stato per gestire i 2 byte di ogni campione a 16 bit
+    private boolean staccatoAlreadyPut = true;
     private Note currentNote;
     private int currentSampleIndex = 0;
     private int totalSamplesInCurrentNote = 0;
     private Iterator<Note> noteIterator;
 
 
-    public Player(){
+    public Player(boolean staccato){
+        this.staccato = staccato;
     }
 
     @Override
@@ -57,11 +60,20 @@ public class Player extends  InputStream {
     }
 
     private void advanceToNextNote() {
-        if (noteIterator.hasNext()) {
+        if(!staccatoAlreadyPut)
+        {
+            currentNote = new Note(null,new Duration(1,32));
+            currentSampleIndex = 0;
+            long durationMs = currentNote.getDuration().toMillis(bpm);
+            totalSamplesInCurrentNote = (int) ((durationMs / 1000.0) * SAMPLE_RATE);
+            staccatoAlreadyPut = true;
+        }
+         else if (noteIterator.hasNext()) {
             currentNote = noteIterator.next();
             currentSampleIndex = 0;
             long durationMs = currentNote.getDuration().toMillis(bpm);
             totalSamplesInCurrentNote = (int) ((durationMs / 1000.0) * SAMPLE_RATE);
+            staccatoAlreadyPut = false;
         } else {
             currentNote = null;
         }
