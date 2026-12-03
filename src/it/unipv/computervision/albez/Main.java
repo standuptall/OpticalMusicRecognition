@@ -1,15 +1,21 @@
 package it.unipv.computervision.albez;
 
-import it.unipv.computervision.albez.music.*;
+import it.unipv.computervision.albez.cvision.Binarization;
+import it.unipv.computervision.albez.cvision.BinaryMorphology;
+import it.unipv.computervision.albez.cvision.StructuringElement;
+import it.unipv.computervision.albez.music.FraMartino;
+import it.unipv.computervision.albez.music.Melody;
+import it.unipv.computervision.albez.recognition.NoteRecognizer;
+import it.unipv.computervision.albez.recognition.StaffRemover;
+import it.unipv.computervision.albez.ui.ImageFrame;
 
 import javax.imageio.ImageIO;
-import javax.sound.sampled.LineUnavailableException;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.Arrays;
 
 
 public class Main {
@@ -29,18 +35,44 @@ public class Main {
         }
         var grayImage = Binarization.getGrayImage(image);
         var binaryImage = Binarization.getBinaryImage(grayImage,120);
-        ImageFrame imageFrame = new ImageFrame(binaryImage.BinaryImage,"Avvoltoio"); //già solo con threshold va bene
 
-        HistogramFrame histogramFrame = new HistogramFrame(binaryImage.Histogram,"Istogramma");
+        //HistogramFrame histogramFrame = new HistogramFrame(binaryImage.Histogram,"Istogramma");
 
         var binaryImageForSoebel = Binarization.getBinaryImage(binaryImage.BinaryImage,120);
-        HorizontalProjection horizontalProjection = new HorizontalProjection(binaryImageForSoebel.BinaryImage,0.2);
+        StaffRemover horizontalProjection = new StaffRemover(binaryImageForSoebel.BinaryImage,0.2);
+        var staffs = horizontalProjection.getStaff();
         horizontalProjection.removeStaffLines();
-        horizontalProjection.show();
+        var immaginePulita = horizontalProjection.getBinaryImage();
+        NoteRecognizer recognizer = new NoteRecognizer(immaginePulita,staffs);
+        Melody m  = recognizer.getMelody();
+        BinaryMorphology binaryMorphology = new BinaryMorphology(immaginePulita);
+        binaryMorphology.setStructuringElement(StructuringElement.croce());
+        binaryMorphology.dilate();
+        ImageFrame imageFrame = new ImageFrame(binaryMorphology.getBinaryImage(),"Avvoltoio"); //già solo con threshold va bene
+        //horizontalProjection.show();
+        //test dilatioon
+//        BufferedImage imageTestDilate = new BufferedImage(10,10, BufferedImage.TYPE_BYTE_BINARY);
+//        var bianco = new int[100];
+//        for (int i =0;i<100;i++)
+//            bianco[i] = 0xFFFFFFFF;
+//        imageTestDilate.setRGB(0,0,10,10,bianco,0,10);
+//        imageTestDilate.setRGB(4,4,0xFF000000);
+//        imageTestDilate.setRGB(5,4,0xFF000000);
+//        imageTestDilate.setRGB(6,4,0xFF000000);
+//        imageTestDilate.setRGB(4,5,0xFF000000);
+//        imageTestDilate.setRGB(5,5,0xFF000000);
+//        imageTestDilate.setRGB(6,5,0xFF000000);
+//        imageTestDilate.setRGB(4,6,0xFF000000);
+//        imageTestDilate.setRGB(5,6,0xFF000000);
+//        imageTestDilate.setRGB(6,6,0xFF000000);
+//        try {
+//            ImageIO.write(imageTestDilate, "png", new File("C:\\Progetti\\DHL\\originale.png"));
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
 
-
-//        FraMartino fraMartino = new FraMartino();
-//        fraMartino.play();
+        //FraMartino fraMartino = new FraMartino();
+        //fraMartino.play();
 
 
         //horizontalProjection.removeStaffLinesSmart(binaryImageForSoebel.BinaryImage,penti,10);

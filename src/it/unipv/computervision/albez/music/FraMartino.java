@@ -9,21 +9,21 @@ public class FraMartino {
     }
     public void play(){
         Melody melody = new Melody();
-        melody.addNote(new Note(Pitch.DO2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.RE2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.MI2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.DO2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.DO2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.RE2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.MI2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.DO2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.MI2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.FA2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.SOL2,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.DO4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.RE4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.MI4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.DO4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.DO4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.RE4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.MI4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.DO4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.MI4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.FA4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.SOL4,new Duration(1,4)));
         melody.addNote(new Note(null,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.MI2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.FA2,new Duration(1,4)));
-        melody.addNote(new Note(Pitch.SOL2,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.MI4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.FA4,new Duration(1,4)));
+        melody.addNote(new Note(Pitch.SOL4,new Duration(1,4)));
         Player p = new Player(true);
 
         try {

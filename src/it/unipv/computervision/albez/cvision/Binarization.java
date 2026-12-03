@@ -1,10 +1,6 @@
-package it.unipv.computervision.albez;
+package it.unipv.computervision.albez.cvision;
 
-import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
-import java.awt.image.DirectColorModel;
-import java.util.Arrays;
 
 public class Binarization {
 

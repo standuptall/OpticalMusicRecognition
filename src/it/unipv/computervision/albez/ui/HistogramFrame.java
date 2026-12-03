@@ -1,4 +1,4 @@
-package it.unipv.computervision.albez;
+package it.unipv.computervision.albez.ui;
 
 import javax.swing.*;
 import java.awt.*;

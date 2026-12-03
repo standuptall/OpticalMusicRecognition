@@ -1,7 +1,6 @@
-package it.unipv.computervision.albez;
+package it.unipv.computervision.albez.cvision;
 
 import java.awt.image.BufferedImage;
-import java.nio.Buffer;
 
 public class Convolution {
     private final BufferedImage image;

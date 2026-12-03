@@ -1,24 +1,34 @@
-package it.unipv.computervision.albez;
+package it.unipv.computervision.albez.recognition;
+
+import it.unipv.computervision.albez.ui.ImageFrame;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
-public class HorizontalProjection {
+public class StaffRemover {
     private final BufferedImage binaryImage;
+    private int spacing; //spazio tra le righe
 
     double percentageTolerance;
-    public HorizontalProjection(BufferedImage binaryImage,double percentageTolerance){
+    public StaffRemover(BufferedImage binaryImage, double percentageTolerance){
         this.binaryImage = binaryImage;
         this.percentageTolerance = percentageTolerance;
     }
 
+    public BufferedImage getBinaryImage() {
+        return binaryImage;
+    }
+
+    public int getSpacing() {
+        return spacing;
+    }
+
     /*
-    Ritorna un array bidimensionale, composto dal numero di pentagrammi orizzontali nel foglio mentre l'altro array sono due elementi: il primo è coordinata verticale y e
-    l'altro è la sua altezza (height)
-     */
-    public List<int[]> getStaff(){
+            Ritorna un array bidimensionale, composto dal numero di pentagrammi orizzontali nel foglio mentre l'altro array sono due elementi: il primo è coordinata verticale y e
+            l'altro è la sua altezza (height)
+             */
+    public StaffCollection getStaff(){
         int[] horiz = new int[binaryImage.getHeight()];
         //costruisco immagine 1D
         int[] rgb = binaryImage.getRGB(0, 0, binaryImage.getWidth(), binaryImage.getHeight(), null, 0, binaryImage.getWidth());
@@ -29,7 +39,9 @@ public class HorizontalProjection {
                 horiz[riga]++;
         }
         int c = 0;
-        var ret = new ArrayList<int[]>();
+        var spazi = new ArrayList<Integer>();
+        spazi.add(0);
+        var ret = new StaffCollection();
         //adesso scandaglio l'arrray appena creato. Se è coperto per + del 70%, allora è una riga.
         int contatorePentagramma = 0;
         int[] currentElem = new int[2];
@@ -46,9 +58,13 @@ public class HorizontalProjection {
                     currentElem[1] = i-currentElem[1]; //height
                     ret.add(currentElem);
                     currentElem = new int[2];
+                    spazi.add(0);
                 }
+            } else if (contatorePentagramma>0){ //per misurare gli spazi tra le linee
+                spazi.set(spazi.size()-1,spazi.get(spazi.size()-1)+1); //semplice incremento
             }
         }
+        ret.spacing = (int)Math.floor(spazi.stream().mapToDouble(Number::doubleValue).average().orElse(0.0));
         return ret;
     }
     public void removeStaffLines() {
