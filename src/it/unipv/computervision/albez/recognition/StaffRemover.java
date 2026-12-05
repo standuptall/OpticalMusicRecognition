@@ -55,13 +55,12 @@ public class StaffRemover {
                     i++;
                 if(contatorePentagramma == 5) {
                     contatorePentagramma = 0;
-                    currentElem[1] = i-currentElem[1]; //height
+                    var height = i-currentElem[0]; //height
+                    currentElem[1] = i; //coordinata Y
+                    spazi.add(height/4); //4 spazi
                     ret.add(currentElem);
                     currentElem = new int[2];
-                    spazi.add(0);
                 }
-            } else if (contatorePentagramma>0){ //per misurare gli spazi tra le linee
-                spazi.set(spazi.size()-1,spazi.get(spazi.size()-1)+1); //semplice incremento
             }
         }
         ret.spacing = (int)Math.floor(spazi.stream().mapToDouble(Number::doubleValue).average().orElse(0.0));

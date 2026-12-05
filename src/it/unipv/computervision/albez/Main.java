@@ -29,7 +29,7 @@ public class Main {
         System.out.println((currentPath));
         BufferedImage image = null;
         try {
-            image = ImageIO.read(new File(currentPath+"\\partitura.jpg"));
+            image = ImageIO.read(new File(currentPath+"\\perelisa.jpg"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -39,16 +39,16 @@ public class Main {
         //HistogramFrame histogramFrame = new HistogramFrame(binaryImage.Histogram,"Istogramma");
 
         var binaryImageForSoebel = Binarization.getBinaryImage(binaryImage.BinaryImage,120);
-        StaffRemover horizontalProjection = new StaffRemover(binaryImageForSoebel.BinaryImage,0.2);
+        StaffRemover horizontalProjection = new StaffRemover(binaryImageForSoebel.BinaryImage,0.5);
         var staffs = horizontalProjection.getStaff();
         horizontalProjection.removeStaffLines();
         var immaginePulita = horizontalProjection.getBinaryImage();
-        NoteRecognizer recognizer = new NoteRecognizer(immaginePulita,staffs);
-        Melody m  = recognizer.getMelody();
         BinaryMorphology binaryMorphology = new BinaryMorphology(immaginePulita);
         binaryMorphology.setStructuringElement(StructuringElement.croce());
         binaryMorphology.dilate();
         ImageFrame imageFrame = new ImageFrame(binaryMorphology.getBinaryImage(),"Avvoltoio"); //già solo con threshold va bene
+        NoteRecognizer recognizer = new NoteRecognizer(binaryMorphology.getBinaryImage(),staffs);
+        Melody m  = recognizer.getMelody();
         //horizontalProjection.show();
         //test dilatioon
 //        BufferedImage imageTestDilate = new BufferedImage(10,10, BufferedImage.TYPE_BYTE_BINARY);
