@@ -2,14 +2,17 @@ package it.unipv.computervision.albez;
 
 import it.unipv.computervision.albez.cvision.Binarization;
 import it.unipv.computervision.albez.cvision.BinaryMorphology;
+import it.unipv.computervision.albez.cvision.CannyEdgeDetector;
 import it.unipv.computervision.albez.cvision.StructuringElement;
 import it.unipv.computervision.albez.music.FraMartino;
 import it.unipv.computervision.albez.music.Melody;
+import it.unipv.computervision.albez.music.Player;
 import it.unipv.computervision.albez.recognition.NoteRecognizer;
 import it.unipv.computervision.albez.recognition.StaffRemover;
 import it.unipv.computervision.albez.ui.ImageFrame;
 
 import javax.imageio.ImageIO;
+import javax.sound.sampled.LineUnavailableException;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
@@ -29,26 +32,40 @@ public class Main {
         System.out.println((currentPath));
         BufferedImage image = null;
         try {
-            image = ImageIO.read(new File(currentPath+"\\perelisa.jpg"));
+            image = ImageIO.read(new File(currentPath+"\\framartino.png"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        var grayImage = Binarization.getGrayImage(image);
-        var binaryImage = Binarization.getBinaryImage(grayImage,120);
+        //parametri
 
-        //HistogramFrame histogramFrame = new HistogramFrame(binaryImage.Histogram,"Istogramma");
+        var binarizationThreshold = 120;
+        var percentageToleranceForStaff = 0.5;
+        var spaceAddition = 4;
+        var noteThresholdForHough = 45;
+//
+            var grayImage = Binarization.getGrayImage(image);
+            var binaryImage = Binarization.getBinaryImage(grayImage, binarizationThreshold);
+            //HistogramFrame histogramFrame = new HistogramFrame(binaryImage.Histogram,"Istogramma");
+            var finalImage = new ImageFrame(binaryImage.BinaryImage, "Finally");
 
-        var binaryImageForSoebel = Binarization.getBinaryImage(binaryImage.BinaryImage,120);
-        StaffRemover horizontalProjection = new StaffRemover(binaryImageForSoebel.BinaryImage,0.5);
-        var staffs = horizontalProjection.getStaff();
-        horizontalProjection.removeStaffLines();
-        var immaginePulita = horizontalProjection.getBinaryImage();
-        BinaryMorphology binaryMorphology = new BinaryMorphology(immaginePulita);
-        binaryMorphology.setStructuringElement(StructuringElement.croce());
-        binaryMorphology.dilate();
-        ImageFrame imageFrame = new ImageFrame(binaryMorphology.getBinaryImage(),"Avvoltoio"); //già solo con threshold va bene
-        NoteRecognizer recognizer = new NoteRecognizer(binaryMorphology.getBinaryImage(),staffs);
-        Melody m  = recognizer.getMelody();
+            StaffRemover horizontalProjection = new StaffRemover(binaryImage.BinaryImage, percentageToleranceForStaff);
+            var staffs = horizontalProjection.getStaff();
+            horizontalProjection.removeStaffLines();
+            var immaginePulita = horizontalProjection.getBinaryImage();
+            BinaryMorphology binaryMorphology = new BinaryMorphology(immaginePulita);
+            binaryMorphology.setStructuringElement(StructuringElement.croce());
+            binaryMorphology.dilate();
+            //ImageFrame imageFrame = new ImageFrame(binaryMorphology.getBinaryImage(),"Avvoltoio"); //già solo con threshold va bene
+            NoteRecognizer recognizer = new NoteRecognizer(binaryMorphology.getBinaryImage(), staffs, spaceAddition, noteThresholdForHough,true);
+            Melody m = recognizer.getMelody();
+            var p = new Player(true);
+            try {
+                p.play(m, 120);
+            } catch (LineUnavailableException e) {
+                throw new RuntimeException(e);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         //horizontalProjection.show();
         //test dilatioon
 //        BufferedImage imageTestDilate = new BufferedImage(10,10, BufferedImage.TYPE_BYTE_BINARY);
@@ -73,6 +90,7 @@ public class Main {
 
         //FraMartino fraMartino = new FraMartino();
         //fraMartino.play();
+
 
 
         //horizontalProjection.removeStaffLinesSmart(binaryImageForSoebel.BinaryImage,penti,10);

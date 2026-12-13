@@ -4,19 +4,19 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class Utils {
-    public static boolean[][] bufferedImageToBooleanMap(BufferedImage image) {
+    public static boolean[][] bufferedImageToBooleanMap(BufferedImage image, boolean foregroundBlack) {
         int width = image.getWidth();
         int height = image.getHeight();
 
         // Standard [y][x]: prima dimensione = height (righe), seconda = width (colonne)
         boolean[][] ret = new boolean[height][width];
         int[] rgb = image.getRGB(0, 0, width, height, null, 0, width);
-
+        var value = foregroundBlack ? 0xFF000000 : 0xFFFFFFFF;
         for (int i = 0; i < rgb.length; i++) {
             int x = i % width;
             int y = i / width;
             // (rgb[i] & 0x00FFFFFF) == 0 gestisce il nero puro ignorando il canale alpha
-            ret[y][x] = (rgb[i] & 0x00FFFFFF) == 0;
+            ret[y][x] = (rgb[i]  ==  value);
         }
         return ret;
     }

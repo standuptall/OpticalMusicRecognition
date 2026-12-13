@@ -1,6 +1,10 @@
 package it.unipv.computervision.albez.cvision.hough;
 
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class RotatedHoughEllipseTransform {
@@ -104,14 +108,85 @@ public class RotatedHoughEllipseTransform {
             for (int xc = 2; xc < width - 2; xc++) {
                 int votes = accumulator[yc][xc];
                 if (votes >= threshold && isLocalMax5x5(accumulator, xc, yc)) {
+                    //verifico che ci siano abbastanza punti "complementari" e non appartenenti
+
                     results.add(new EllipseCenter(xc, yc, a, b, angleDeg, votes));
                 }
             }
         }
+        // 3. bisogna togliere le ellissi troppo ravvicinate. Posso farlo togliendo tutte quelle che si sovrappongono
+        List<RotatedHoughEllipseTransform.EllipseCenter> pulite =
+                filterOverlapping(results, 0.7, false);
 
-        return results;
+        return pulite;
     }
+    public static List<RotatedHoughEllipseTransform.EllipseCenter> filterOverlapping(
+            List<RotatedHoughEllipseTransform.EllipseCenter> ellipses,
+            double overlapThreshold,
+            boolean useExactGeometry) {
 
+        if (ellipses == null || ellipses.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 1. Crea una copia e ordina per 'votes' decrescente (chi ha più voti vince)
+        List<RotatedHoughEllipseTransform.EllipseCenter> sorted = new ArrayList<>(ellipses);
+        sorted.sort(Comparator.comparingInt((RotatedHoughEllipseTransform.EllipseCenter e) -> e.votes).reversed());
+
+        List<RotatedHoughEllipseTransform.EllipseCenter> kept = new ArrayList<>();
+
+        // Pre-calcola le Area geometriche solo se richiesto (ottimizzazione per evitare di ricalcolarle nel ciclo)
+        List<Area> keptAreas = new ArrayList<>();
+
+        for (RotatedHoughEllipseTransform.EllipseCenter candidate : sorted) {
+            boolean isOverlapping = false;
+            Area candidateArea = useExactGeometry ? createEllipseArea(candidate) : null;
+
+            for (int i = 0; i < kept.size(); i++) {
+                RotatedHoughEllipseTransform.EllipseCenter existing = kept.get(i);
+
+
+                    if (isOverlappingFast(candidate, existing, overlapThreshold)) {
+                        isOverlapping = true;
+                        break;
+                    }
+
+            }
+
+            // Se non si sovrappone a nessuna ellisse già confermata, la teniamo
+            if (!isOverlapping) {
+                kept.add(candidate);
+                if (useExactGeometry) {
+                    keptAreas.add(candidateArea);
+                }
+            }
+        }
+
+        return kept;
+    }
+    private static Area createEllipseArea(RotatedHoughEllipseTransform.EllipseCenter e) {
+        Ellipse2D ellipse = new Ellipse2D.Double(-e.a, -e.b, 2.0 * e.a, 2.0 * e.b);
+        AffineTransform transform = new AffineTransform();
+        transform.translate(e.xc, e.yc);
+        transform.rotate(Math.toRadians(-e.angleDeg));
+        return new Area(transform.createTransformedShape(ellipse));
+    }
+    private static boolean isOverlappingFast(
+            RotatedHoughEllipseTransform.EllipseCenter e1,
+            RotatedHoughEllipseTransform.EllipseCenter e2,
+            double threshold) {
+
+        double dx = e1.xc - e2.xc;
+        double dy = e1.yc - e2.yc;
+        double distance = Math.hypot(dx, dy);
+
+        // Raggio medio delle due ellissi
+        double r1 = (e1.a + e1.b) / 2.0;
+        double r2 = (e2.a + e2.b) / 2.0;
+
+        // Se la distanza è minore della somma dei raggi moltiplicata per la soglia, si sovrappongono
+        return distance < (r1 + r2) * threshold;
+    }
     private static boolean isLocalMax5x5(int[][] acc, int xc, int yc) {
         int val = acc[yc][xc];
         for (int dy = -2; dy <= 2; dy++) {
