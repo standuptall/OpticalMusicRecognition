@@ -23,37 +23,38 @@ import java.util.List;
 import static it.unipv.computervision.albez.cvision.hough.HoughGeneralized.cerca;
 
 public class NoteRecognizer {
+
+    private Parameters parameters;
+
+    public Parameters getParameters() {
+        return parameters;
+    }
+
     private final BufferedImage binaryImage;
-    private final int spaceAddition;
-    private final int noteThreshold;
-    private final boolean foregroundBlack;
-    private final static double SOGLIA_HOUGH = 1.5;
     StaffCollection staffs;
     int spacing = 0;
 
-    public NoteRecognizer(BufferedImage binaryImage, StaffCollection staffs,int spaceAddition,int noteThreshold,boolean foregroundBlack) {
+    public NoteRecognizer(BufferedImage binaryImage, StaffCollection staffs) {
         this.binaryImage = binaryImage;
         this.staffs = staffs;
-        this.spaceAddition = spaceAddition;
-        this.noteThreshold = noteThreshold;
-        this.foregroundBlack = foregroundBlack;
+        this.parameters = new Parameters();
     }
 
     public Melody getMelody() {
         try {
             //devo dividere rgb monodimensionale in tanti rettangoli.
             var ret = new Melody();
-            var booleanMap = Utils.bufferedImageToBooleanMap(binaryImage, foregroundBlack);
+            var booleanMap = Utils.bufferedImageToBooleanMap(binaryImage, parameters.foregroundBlack);
             var pieces = getPieces();
             int count = 0;
             //adesso che ho "i pezzi" di immagine li devo scansionare per creare la melodia
             for (var piece : pieces) {
                 var boundedMap = Utils.getBoundedMap(booleanMap, piece);
                 var staffRelative = getPentagramma( count,piece.y);
-                var chiavi = trova("chiaveviolino.png",boundedMap,"Violino");
+                var chiavi = trova("chiaveviolino.png",boundedMap,"Violino",parameters.getClefThreshold());
                 var ris = chiavi.getFirst();
-                var bemolli = trova("bemolle.png",boundedMap,"bemolle",0,piece.width/4);
-                List<HoughGeneralized.Risultato> diesis = new ArrayList<>();
+                var bemolli = trova("bemolle.png",boundedMap,"bemolle",0,piece.width/4,parameters.getBemolleThreshold());
+                var diesis = trova("diesis.png",boundedMap,"diesis",0,piece.width/4,parameters.getDiesisThreshold());
                 //adesso devo aumentare di 35px SCALATI secondo immagine del bemolle, per individuare la posizione giusta sul rigo
                 for(HoughGeneralized.Risultato r : diesis)
                     r.y += (35*r.scala);
@@ -77,8 +78,8 @@ public class NoteRecognizer {
                         for(int r = risu.y;r<risu.y + risu.altezza; r++)
                             boundedMap[r][c] = false;
                 }
-                int spaziatura = staffs.spacing - spaceAddition;
-                var note = RotatedHoughEllipseTransform.detectRotatedEllipses(boundedMap, spaziatura * 1.4, spaziatura, 25, noteThreshold);
+                int spaziatura = staffs.spacing - parameters.spaceAddition;
+                var note = RotatedHoughEllipseTransform.detectRotatedEllipses(boundedMap, spaziatura * 1.4, spaziatura, 25, parameters.noteThreshold);
                 note.sort(Comparator.comparingInt(e -> e.xc));
                 //ordino le note per x crescenti
                 var linee = new VerticalLineDetector(boundedMap, 0.5).getLines();
@@ -100,7 +101,7 @@ public class NoteRecognizer {
     }
 
 
-    private List<HoughGeneralized.Risultato> trova(String image, boolean[][] map, String tag,int maxRows,int maxColumns) throws IOException {
+    private List<HoughGeneralized.Risultato> trova(String image, boolean[][] map, String tag,int maxRows,int maxColumns,double soglia) throws IOException {
         if(maxRows == 0)
             maxRows = map.length;
         if(maxColumns == 0)
@@ -109,13 +110,13 @@ public class NoteRecognizer {
         for(int r = 0;r<maxRows;r++)
             for(int c = 0;c<maxColumns;c++)
                 newMap[r][c] = map[r][c];
-        return trova(image,newMap,tag);
+        return trova(image,newMap,tag,soglia);
     }
-    private List<HoughGeneralized.Risultato> trova(String image, boolean[][] map, String tag) throws IOException {
+    private List<HoughGeneralized.Risultato> trova(String image, boolean[][] map, String tag,double soglia) throws IOException {
         Binarization.BinarizationInfo bi = null;
         bi = Binarization.getBinaryImage(ImageIO.read(new File(image)),50);
         var booleanClef = Utils.bufferedImageToBooleanMap(bi.BinaryImage, true);
-        var risultati = cerca(map, booleanClef, tag,1.8);
+        var risultati = cerca(map, booleanClef, tag,soglia);
         var chiavi = HoughGeneralized.unifica(risultati, 0.3);
         return chiavi;
     }
@@ -135,7 +136,7 @@ public class NoteRecognizer {
                 notel.xc - notel.a * cos,
                 notel.yc - notel.a * sin
         );
-        var tolerance  = 60 ;
+        var tolerance  = 15 ;
 
         for (Line2D line : linee) {
             if (line == null) continue;
@@ -376,5 +377,64 @@ public class NoteRecognizer {
         rect.y = staff[0] - startY;
         rect.height = staff[1]-staff[0];
         return rect;
+    }
+    public class Parameters{
+
+        private int spaceAddition;
+        private int noteThreshold;
+        private double clefThreshold;
+        private double bemolleThreshold;
+        private double diesisThreshold;
+
+        public double getClefThreshold() {
+            return clefThreshold;
+        }
+
+        public void setClefThreshold(double clefThreshold) {
+            this.clefThreshold = clefThreshold;
+        }
+
+        public double getBemolleThreshold() {
+            return bemolleThreshold;
+        }
+
+        public void setBemolleThreshold(double bemolleThreshold) {
+            this.bemolleThreshold = bemolleThreshold;
+        }
+
+        public double getDiesisThreshold() {
+            return diesisThreshold;
+        }
+
+        public void setDiesisThreshold(double diesisThreshold) {
+            this.diesisThreshold = diesisThreshold;
+        }
+
+        public boolean isForegroundBlack() {
+            return foregroundBlack;
+        }
+
+        public void setForegroundBlack(boolean foregroundBlack) {
+            this.foregroundBlack = foregroundBlack;
+        }
+
+        public int getNoteThreshold() {
+            return noteThreshold;
+        }
+
+        public void setNoteThreshold(int noteThreshold) {
+            this.noteThreshold = noteThreshold;
+        }
+
+        public int getSpaceAddition() {
+            return spaceAddition;
+        }
+
+        public void setSpaceAddition(int spaceAddition) {
+            this.spaceAddition = spaceAddition;
+        }
+
+        private boolean foregroundBlack;
+
     }
 }
